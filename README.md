@@ -35,6 +35,8 @@ npm install
 npm run dev
 ```
 
+**Analyze** on a row calls the analyze endpoint and shows the result there.
+
 ## Endpoints
 
 | Endpoint | Returns |
