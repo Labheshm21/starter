@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: starter
+      POSTGRES_PASSWORD: starter
+      POSTGRES_DB: starter
+    ports:
+      # Host port 5433 avoids clashing with a locally installed Postgres.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      # Runs only when the data volume is empty.
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # -h forces TCP, which is only up once init.sql has finished.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U starter"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:

@@ -1,0 +1,79 @@
+# Invoice starter
+
+FastAPI + Pydantic API, Postgres in Docker, and a Next.js TypeScript page.
+
+Needs Docker, [uv](https://docs.astral.sh/uv/) and Node.js 22+.
+
+## Run
+
+Start each part from the repository root, the API and the page in their own terminals.
+
+**1. Database** (host port 5433, seeded with 5 invoices on first start)
+
+```
+docker compose up -d --wait
+```
+
+**2. API** at http://127.0.0.1:8000 (interactive docs at `/docs`)
+
+Get an API key at https://build.nvidia.com. Copy `backend/.env.example` to `backend/.env` and put the
+key in it as `NVIDIA_API_KEY`. Only the analyze endpoint needs the key.
+
+```
+cd backend
+uv sync
+uv run --env-file .env uvicorn app.main:app --reload
+```
+
+Restart the API after changing `.env`.
+
+**3. Page** at http://localhost:3000
+
+```
+cd frontend
+npm install
+npm run dev
+```
+
+## Endpoints
+
+| Endpoint | Returns |
+|---|---|
+| `GET /invoices` | All invoices |
+| `POST /invoices/{id}/analyze` | `summary`, `category`, `needs_review`, `review_reasons` |
+
+```
+curl -X POST http://127.0.0.1:8000/invoices/5/analyze
+```
+
+In Windows PowerShell, use `curl.exe`.
+
+Analyze sends the invoice to a model on NVIDIA's hosted API and validates the reply against `InvoiceAnalysis`. Each attempt
+times out after 30 seconds. Timeouts, connection errors, rate limits, 5xx responses and invalid
+output are retried once; if there is still no valid answer, the API returns 502. The timeout
+and prompt are at the top of `backend/app/llm.py`.
+
+## Check
+
+```
+cd backend
+uv run pytest     # fake LLM response; needs no database or API key
+uv run mypy
+
+cd ../frontend
+npm run typecheck
+```
+
+The first `pytest` run can take a minute or two while Python compiles the dependencies.
+
+## Settings
+
+| Variable | Used by | Default |
+|---|---|---|
+| `NVIDIA_API_KEY` | API | none |
+| `LLM_MODEL` | API | `nvidia/nemotron-3.5-lightning-30b-a3b` |
+| `DATABASE_URL` | API | `postgresql://starter:starter@127.0.0.1:5433/starter` |
+| `API_URL` | Page | `http://127.0.0.1:8000` |
+
+`db/init.sql` runs only on an empty database. To reapply it, deleting all data:
+`docker compose down -v`, then `docker compose up -d --wait`.
