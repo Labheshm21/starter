@@ -11,9 +11,10 @@ services:
     volumes:
       # Runs only when the data volume is empty.
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./db/drafts.sql:/docker-entrypoint-initdb.d/drafts.sql:ro
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      # -h forces TCP, which is only up once init.sql has finished.
+      # -h forces TCP, which is only up once the SQL files have finished.
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U starter"]
       interval: 2s
       timeout: 3s

@@ -57,3 +57,53 @@ class ReplyDecision(ReplyItem):
 
     action: str
     needs_person: bool
+
+
+class Contract(BaseModel):
+    customer: str
+    hourly_rate: Decimal | None  # None when there is no written contract
+    terms: str | None
+    tax_rate: Decimal
+    po_required: bool
+    notes: str
+
+
+class WorkOrder(BaseModel):
+    work_order: str
+    customer: str
+    status: str
+    hours: Decimal
+    parts: Decimal
+    po_number: str | None
+    technician_notes: str
+
+
+class DraftInvoice(BaseModel):
+    invoice: str
+    work_order: str
+    customer: str
+    hours: Decimal
+    rate: Decimal
+    parts: Decimal
+    tax: Decimal
+    total: Decimal
+    terms: str
+    po_number: str | None
+
+
+class Check(BaseModel):
+    name: str
+    result: Literal["passed", "failed", "needs_dana"]
+    invoice_value: str
+    expected_value: str
+
+
+class DraftReview(BaseModel):
+    invoice: str
+    work_order: str
+    customer: str
+    total: Decimal
+    status: Literal["Ready", "Has a problem", "Needs Dana"]
+    checks: list[Check]
+    technician_notes: str
+    contract_notes: str

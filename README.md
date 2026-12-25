@@ -42,6 +42,14 @@ and `backend/app/rules.py` decides the action and whether a person is needed. A 
 when the reply names exactly one invoice, such as "invoice 4", and its status is `paid`. If anything
 fails, the page shows "Needs review". Nothing is sent or saved.
 
+http://localhost:3000/drafts checks draft invoices against their work orders and contracts. The checks
+are plain Python in `backend/app/checks.py`. The data is in `db/drafts.sql`. A database created before
+that file existed needs it loaded once, after `docker compose up -d --wait`:
+
+```
+docker compose exec -T db psql -U starter -v ON_ERROR_STOP=1 --single-transaction -f /docker-entrypoint-initdb.d/drafts.sql
+```
+
 ## Endpoints
 
 | Endpoint | Returns |
@@ -49,6 +57,7 @@ fails, the page shows "Needs review". Nothing is sent or saved.
 | `GET /invoices` | All invoices |
 | `POST /invoices/{id}/analyze` | `summary`, `category`, `needs_review`, `review_reasons` |
 | `POST /replies/analyze` with `{"message": "..."}` | A list of `type`, `quote`, `action`, `needs_person` |
+| `GET /drafts` | Each draft invoice's status, checks and notes |
 
 ```
 curl -X POST http://127.0.0.1:8000/invoices/5/analyze
@@ -83,5 +92,5 @@ The first `pytest` run can take a minute or two while Python compiles the depend
 | `DATABASE_URL` | API | `postgresql://starter:starter@127.0.0.1:5433/starter` |
 | `API_URL` | Page | `http://127.0.0.1:8000` |
 
-`db/init.sql` runs only on an empty database. To reapply it, deleting all data:
+The files in `db/` run only on an empty database. To reapply them, deleting all data:
 `docker compose down -v`, then `docker compose up -d --wait`.
