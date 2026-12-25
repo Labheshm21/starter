@@ -28,11 +28,15 @@ def list_invoices(conn: Conn) -> list[Invoice]:
         return cur.execute(f"SELECT {COLUMNS} FROM invoices ORDER BY id").fetchall()
 
 
-def get_invoice(invoice_id: int, conn: Conn) -> Invoice:
+def find_invoice(conn: psycopg.Connection, invoice_id: int) -> Invoice | None:
     with conn.cursor(row_factory=class_row(Invoice)) as cur:
-        invoice = cur.execute(
+        return cur.execute(
             f"SELECT {COLUMNS} FROM invoices WHERE id = %s", (invoice_id,)
         ).fetchone()
+
+
+def get_invoice(invoice_id: int, conn: Conn) -> Invoice:
+    invoice = find_invoice(conn, invoice_id)
     if invoice is None:
         raise HTTPException(404, "Invoice not found")
     return invoice

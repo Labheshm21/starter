@@ -37,12 +37,18 @@ npm run dev
 
 **Analyze** on a row calls the analyze endpoint and shows the result there.
 
+http://localhost:3000/replies takes a customer's reply about an invoice. The LLM labels each part of it
+and `backend/app/rules.py` decides the action and whether a person is needed. A payment counts as found
+when the reply names exactly one invoice, such as "invoice 4", and its status is `paid`. If anything
+fails, the page shows "Needs review". Nothing is sent or saved.
+
 ## Endpoints
 
 | Endpoint | Returns |
 |---|---|
 | `GET /invoices` | All invoices |
 | `POST /invoices/{id}/analyze` | `summary`, `category`, `needs_review`, `review_reasons` |
+| `POST /replies/analyze` with `{"message": "..."}` | A list of `type`, `quote`, `action`, `needs_person` |
 
 ```
 curl -X POST http://127.0.0.1:8000/invoices/5/analyze
@@ -50,10 +56,10 @@ curl -X POST http://127.0.0.1:8000/invoices/5/analyze
 
 In Windows PowerShell, use `curl.exe`.
 
-Analyze sends the invoice to a model on NVIDIA's hosted API and validates the reply against `InvoiceAnalysis`. Each attempt
+Both analyze endpoints use a model on NVIDIA's hosted API and validate its output with Pydantic. Each attempt
 times out after 30 seconds. Timeouts, connection errors, rate limits, 5xx responses and invalid
 output are retried once; if there is still no valid answer, the API returns 502. The timeout
-and prompt are at the top of `backend/app/llm.py`.
+and prompts are at the top of `backend/app/llm.py`.
 
 ## Check
 
